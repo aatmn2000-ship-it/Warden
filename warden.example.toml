@@ -1,0 +1,23 @@
+# Example Warden configuration.
+# Copy to `warden.toml` at the repo root to customize scans of that repo.
+# CLI flags always override these settings.
+[warden]
+
+# Glob patterns to exclude from scans (matched against repo-relative paths).
+exclude = [
+    "docs/**",
+    "fixtures/**",
+]
+
+# Scanners to skip: secrets, dependencies, patterns, hygiene, health.
+skip = []
+
+# Skip content scans for files larger than this (megabytes).
+max_file_mb = 2.0
+
+# Flag files larger than this as "large" (megabytes).
+large_file_mb = 5.0
+
+# Exit non-zero when findings at/above this severity exist
+# (critical|high|medium|low|never). Used by `warden scan` in CI.
+fail_on = "never"

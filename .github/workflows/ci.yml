@@ -1,0 +1,38 @@
+# Warden dogfoods itself: actions are pinned to full commit SHAs.
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  self-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      # The demo fixture is intentionally vulnerable, so it is excluded here
+      # (it has its own dedicated scan below).
+      - run: warden scan . --exclude 'examples/vulnerable-demo/**' --fail-on high
+      - name: scan the demo fixture (must find the planted issues)
+        run: |
+          warden scan examples/vulnerable-demo --format json --output /tmp/demo.json
+          python3 -c "
+          import json, sys
+          r = json.load(open('/tmp/demo.json'))
+          assert r['summary']['critical'] >= 1, 'demo .env not flagged'
+          assert r['summary']['high'] >= 3, 'demo highs missing'
+          print('demo fixture scan OK:', r['summary'])
+          "
