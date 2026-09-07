@@ -154,6 +154,8 @@ def _write_report(payload: str, dest: Path | str, kind: str) -> str:
         typer.echo(payload, nl=False)
         return ""
     path = Path(dest)
+    if path.parent != Path("."):
+        path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(payload)
     return f"{kind} report written to {path}"
 

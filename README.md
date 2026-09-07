@@ -6,7 +6,8 @@ leaked secrets, risky dependencies, dangerous code patterns, committed junk,
 and overall project health, all in one report with a 0–100 score.
 
 ```bash
-pip install warden-scanner
+# Requires Python 3.9+ (and git, for scanning remote repos)
+pip install git+https://github.com/aatmn2000-ship-it/Warden.git
 
 # Scan any GitHub repo by URL, SSH, or shorthand…
 warden scan https://github.com/acme/widgets
@@ -22,8 +23,9 @@ warden scan ./my-project
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-> **MVP (v0.1.0):** fully offline, dependency-light, and honest about what it
-> can see locally. A vulnerability-database lookup (OSV) is on the roadmap.
+> **MVP (v0.1.0):** the scan engine is fully offline (only `git clone` needs
+> the network), dependency-light, and honest about what it can see locally.
+> A vulnerability-database lookup (OSV) is on the roadmap.
 
 ---
 
@@ -129,7 +131,7 @@ Suppressed findings are counted (not silently dropped) in every report.
 ## Use in CI
 
 ```yaml
-- run: pip install warden-scanner
+- run: pip install git+https://github.com/aatmn2000-ship-it/Warden.git
 - run: warden scan . --fail-on high
 ```
 
@@ -159,7 +161,7 @@ examples/           vulnerable-demo fixture + sample-report.md
 - AST-aware pattern matching (fewer string-literal false positives)
 - HTML report + hosted demo
 
-Contributions welcome — run `pip install -e ".[dev]"` and `pytest -q`.
+Contributions welcome — clone the repo, run `pip install -e ".[dev]"` and `pytest -q`.
 Please don't commit real secrets (not even to tests — see how the fixtures
 build fake tokens at runtime).
 
