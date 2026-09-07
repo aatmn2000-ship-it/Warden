@@ -1,2 +1,0 @@
-# V1 runtime is the Python 3.11+ standard library.
-#   python -m warden.app

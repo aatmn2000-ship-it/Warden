@@ -1,0 +1,6 @@
+VULNERABLE DEMO FIXTURE — DO NOT COPY THESE PATTERNS INTO REAL PROJECTS.
+
+This tiny project is intentionally full of security and hygiene problems so
+you can see what Warden catches. Every credential here is fake.
+
+Try it:  warden scan examples/vulnerable-demo

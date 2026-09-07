@@ -1,0 +1,4 @@
+# Intentionally loose pins for the Warden demo.
+django==4.2.0
+requests>=2.0
+flask
