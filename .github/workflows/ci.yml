@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test suite (stdlib unittest)
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke test (builtin engines only)
+        run: |
+          python -m warden engines
+          python -m warden demo-target /tmp/demo-app
+          python -m warden scan /tmp/demo-app -o /tmp/reports \
+            -f json,markdown,sarif,html
+          test -f /tmp/reports/report.json
+          test -f /tmp/reports/report.sarif

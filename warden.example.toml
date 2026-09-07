@@ -1,0 +1,36 @@
+# Example Warden configuration. Copy to warden.toml (or warden.json) in the
+# repository root, or pass it with:  warden scan <target> --config warden.toml
+#
+# Full reference: docs/config.md
+
+min_severity = "medium"
+engine_timeout = 900
+context_lines = 2
+
+# Restrict what is scanned (all engine categories).
+# include_paths = ["app/", "infra/"]
+# exclude_paths = ["app/tests/", "vendor/"]
+
+[engines.gitleaks]
+enabled = true
+# binary = "/usr/local/bin/gitleaks"
+
+[engines.semgrep]
+enabled = true
+# extra_args = ["--config", "p/security-audit"]
+
+[engines.osv]
+enabled = true
+
+[engines.trivy]
+enabled = true
+
+[engines.checkov]
+enabled = true
+
+[engines.zizmor]
+enabled = true
+
+# Raise/lower a specific finding: key = "<engine>:<rule_id>"
+[severity_overrides]
+# "gitleaks:aws-access-token" = "critical"
