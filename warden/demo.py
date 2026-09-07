@@ -41,17 +41,17 @@ def run_command(user_input):
     # BAD: user input reaches a shell
     subprocess.run("echo " + user_input, shell=True)
 ''',
-    "config.py": '''\
+    "config.py": """\
 # NOTE: these are placeholders used by the demo generator to exercise scanners.
 OPENAI_API_KEY = "sk-proj-placeholder-0123456789abcdef0123456789abcdef"
 SLACK_WEBHOOK = "https://hooks.invalid.example/webhooks/EXAMPLE/sample"
-''',
-    "requirements.txt": '''\
+""",
+    "requirements.txt": """\
 requests==2.20.0
 Flask==1.1.2
 urllib3==1.24.3
-''',
-    "infra/main.tf": '''\
+""",
+    "infra/main.tf": """\
 resource "aws_s3_bucket" "example" {
   bucket = "my-tf-test-bucket"
   acl    = "public-read"   # BAD: publicly readable bucket
@@ -73,8 +73,8 @@ resource "aws_security_group" "allow_all" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
-''',
-    "Dockerfile": '''\
+""",
+    "Dockerfile": """\
 FROM python:3.8-slim
 USER root            # BAD: container runs as root
 COPY requirements.txt .
@@ -83,8 +83,8 @@ COPY . /app
 WORKDIR /app
 EXPOSE 5000
 CMD ["python", "app.py"]
-''',
-    ".github/workflows/ci.yml": '''\
+""",
+    ".github/workflows/ci.yml": """\
 name: CI
 on: [push]
 jobs:
@@ -99,7 +99,7 @@ jobs:
         run: |
           echo "ref: ${{ github.ref }}"
           echo "title: ${{ github.event.head_commit.message }}"  # BAD: template injection
-''',
+""",
 }
 
 

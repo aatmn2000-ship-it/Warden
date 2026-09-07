@@ -11,14 +11,15 @@ finding actionable and self-explanatory:
 from __future__ import annotations
 
 import os
-from typing import Iterable
+from collections.abc import Iterable
 
 from ..models import Finding
 from ..util import read_lines
 
 
-def enrich_snippets(findings: Iterable[Finding], repo_path: str,
-                    context: int = 2) -> list[Finding]:
+def enrich_snippets(
+    findings: Iterable[Finding], repo_path: str, context: int = 2
+) -> list[Finding]:
     """Add snippet context to any finding that lacks it but has a usable path."""
     findings = list(findings)
     for f in findings:

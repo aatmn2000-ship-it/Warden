@@ -1,0 +1,47 @@
+name: Automation
+
+# Automation / release: build a wheel + sdist and publish a GitHub Release when
+# a version tag (v*) is pushed. Dependency-update automation is configured
+# separately in .github/dependabot.yml.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional existing tag to release from (e.g. v0.1.0). If empty, builds from the current SHA."
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: python -m pip install --upgrade pip build
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Smoke-test the built wheel
+        run: |
+          python -m pip install dist/*.whl
+          python -m warden engines >/dev/null
+          python -m warden --version
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

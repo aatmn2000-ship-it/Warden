@@ -1,0 +1,60 @@
+name: Security
+
+# Security scanning:
+#   - Bandit   : Python SAST (gates on Medium/High issues)
+#   - pip-audit: dependency / SCA (project has no runtime deps in v0.1)
+#   - Gitleaks : secret scanning of the repository
+# Also runs on a schedule and on manual dispatch for recurring coverage.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bandit-sast:
+    name: Bandit SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install bandit
+        run: python -m pip install "bandit>=1.7,<2"
+      # -ll => gate only on Medium and High. Warden's Low findings are
+      # documented benign (subprocess invoked with arg lists, no shell=True;
+      # assert used for static type-narrowing).
+      - name: Run bandit
+        run: bandit -r warden -ll
+
+  pip-audit:
+    name: pip-audit (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pip-audit
+        run: python -m pip install "pip-audit>=2.7,<3"
+      - name: Audit project dependencies
+        run: python -m pip_audit .
+
+  gitleaks:
+    name: Gitleaks secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

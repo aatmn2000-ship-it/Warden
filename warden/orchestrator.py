@@ -22,9 +22,14 @@ from .models import EngineRun, Finding, Location, ScanResult
 from .repository import Repository
 
 
-def scan(target: str, *, config: WardenConfig | None = None,
-         workdir: str | None = None, ref: str | None = None,
-         discover_config: bool = True) -> ScanResult:
+def scan(
+    target: str,
+    *,
+    config: WardenConfig | None = None,
+    workdir: str | None = None,
+    ref: str | None = None,
+    discover_config: bool = True,
+) -> ScanResult:
     """Run a full scan against a GitHub URL or local repository path."""
     repo = Repository.from_target(target, workdir=workdir, fetch=True, ref=ref)
     try:
@@ -58,10 +63,14 @@ def _run(repo: Repository, cfg: WardenConfig) -> ScanResult:
             else:
                 settings = EngineSettings()
         if not settings.enabled:
-            engine_runs.append(EngineRun(
-                engine=adapter.name, display_name=adapter.display_name,
-                status="skipped",
-                skipped_reason="disabled in configuration"))
+            engine_runs.append(
+                EngineRun(
+                    engine=adapter.name,
+                    display_name=adapter.display_name,
+                    status="skipped",
+                    skipped_reason="disabled in configuration",
+                )
+            )
             continue
         res: EngineResult = adapter.run(repo_path, cfg)
         contributed: list[Finding] = []
@@ -76,16 +85,21 @@ def _run(repo: Repository, cfg: WardenConfig) -> ScanResult:
                 if f.severity.rank < cfg.min_severity.rank:
                     continue
                 contributed.append(f)
-        engine_runs.append(EngineRun(
-            engine=adapter.name, display_name=adapter.display_name,
-            status=res.status, findings_count=len(contributed),
-            skipped_reason=res.skipped_reason, error=res.error,
-            duration_ms=res.duration_ms))
+        engine_runs.append(
+            EngineRun(
+                engine=adapter.name,
+                display_name=adapter.display_name,
+                status=res.status,
+                findings_count=len(contributed),
+                skipped_reason=res.skipped_reason,
+                error=res.error,
+                duration_ms=res.duration_ms,
+            )
+        )
         raw_findings.extend(contributed)
 
     # context enrichment + cross-check with on-disk source
-    raw_findings = enrich_snippets(raw_findings, repo_path,
-                                   context=cfg.context_lines)
+    raw_findings = enrich_snippets(raw_findings, repo_path, context=cfg.context_lines)
     representatives, duplicates = DedupEngine.deduplicate(raw_findings)
 
     duration_ms = int((time.monotonic() - start_wall) * 1000)

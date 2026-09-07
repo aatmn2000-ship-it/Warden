@@ -16,7 +16,6 @@ a scan never silently pretends a tool ran.
 from __future__ import annotations
 
 import abc
-import dataclasses
 import json
 import os
 import subprocess
@@ -25,13 +24,13 @@ import time
 from typing import NamedTuple
 
 from ..config import EngineSettings
-from ..util import ToolError, find_binary, run_command
+from ..util import ToolError, find_binary
 
 
 class EngineResult(NamedTuple):
     engine: str
     findings: list  # list[Finding]
-    status: str     # "ran" | "skipped" | "error"
+    status: str  # "ran" | "skipped" | "error"
     skipped_reason: str | None
     error: str | None
     duration_ms: int
@@ -99,16 +98,24 @@ class BaseEngine(abc.ABC):
             raw = self._collect(repo_path, cfg)
         except ToolError as exc:
             return EngineResult(
-                self.name, [], "error", None, str(exc),
+                self.name,
+                [],
+                "error",
+                None,
+                str(exc),
                 int((time.monotonic() - start) * 1000),
             )
 
         if self._error_on_nonzero and raw.returncode not in self.expected_exit_codes:
             detail = (raw.stderr or raw.stdout or "").strip()
             return EngineResult(
-                self.name, [], "error", None,
+                self.name,
+                [],
+                "error",
+                None,
                 f"{self.default_binary} exited {raw.returncode}: {detail[:500]}",
-                int((time.monotonic() - start) * 1000), raw.stdout,
+                int((time.monotonic() - start) * 1000),
+                raw.stdout,
             )
 
         payload = self._read_payload(raw)
@@ -116,13 +123,22 @@ class BaseEngine(abc.ABC):
             findings = self.parse(payload)
         except (json.JSONDecodeError, ValueError) as exc:
             return EngineResult(
-                self.name, [], "error", None,
+                self.name,
+                [],
+                "error",
+                None,
                 f"could not parse {self.name} output: {exc}",
-                int((time.monotonic() - start) * 1000), raw.stdout,
+                int((time.monotonic() - start) * 1000),
+                raw.stdout,
             )
         return EngineResult(
-            self.name, findings, "ran", None, None,
-            int((time.monotonic() - start) * 1000), raw.stdout,
+            self.name,
+            findings,
+            "ran",
+            None,
+            None,
+            int((time.monotonic() - start) * 1000),
+            raw.stdout,
         )
 
     # Defaults: subclasses override as needed.

@@ -79,29 +79,34 @@ class SemgrepEngine(BaseEngine):
             elif isinstance(cwes, str):
                 cwe = cwes
             lines = extra.get("lines") or None
-            findings.append(Finding(
-                engine=self.name,
-                rule_id=check_id,
-                title=_short_title(check_id),
-                message=((extra.get("message") or "").strip() or _short_title(check_id)),
-                severity=severity,
-                category=Category.CODE,
-                location=Location(
-                    file=path,
-                    start_line=_int(start.get("line")),
-                    end_line=_int(end.get("line")),
-                    start_column=_int(start.get("col")),
-                    end_column=_int(end.get("col")),
-                    snippet=_clamp(lines),
-                ),
-                cwe=_ensure_cwe_prefix(cwe),
-                confidence=Confidence.MEDIUM,
-                remediation=extra.get("fix"),
-                metadata={
-                    "semgrep_rule_url": metadata.get("semgrep.dev") or metadata.get("source"),
-                    "rule_name": check_id.rsplit(".", 1)[-1],
-                },
-            ))
+            findings.append(
+                Finding(
+                    engine=self.name,
+                    rule_id=check_id,
+                    title=_short_title(check_id),
+                    message=(
+                        (extra.get("message") or "").strip() or _short_title(check_id)
+                    ),
+                    severity=severity,
+                    category=Category.CODE,
+                    location=Location(
+                        file=path,
+                        start_line=_int(start.get("line")),
+                        end_line=_int(end.get("line")),
+                        start_column=_int(start.get("col")),
+                        end_column=_int(end.get("col")),
+                        snippet=_clamp(lines),
+                    ),
+                    cwe=_ensure_cwe_prefix(cwe),
+                    confidence=Confidence.MEDIUM,
+                    remediation=extra.get("fix"),
+                    metadata={
+                        "semgrep_rule_url": metadata.get("semgrep.dev")
+                        or metadata.get("source"),
+                        "rule_name": check_id.rsplit(".", 1)[-1],
+                    },
+                )
+            )
         return findings
 
 

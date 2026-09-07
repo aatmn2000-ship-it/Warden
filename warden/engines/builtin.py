@@ -59,61 +59,122 @@ class _Check:
 
 # High-precision, low-noise credential patterns.
 _CRED_CHECKS = [
-    _Check("aws-access-key-id", Category.SECRETS, Severity.HIGH, Confidence.HIGH,
-           "Possible AWS Access Key ID",
-           "Found a string that matches an AWS access key ID format.",
-           "Rotate the key if real, remove it from source and store it in a "
-           "secret manager.", regex=_AWS_ACCESS_RE),
-    _Check("github-personal-access-token", Category.SECRETS, Severity.HIGH,
-           Confidence.HIGH, "Possible GitHub token",
-           "Found a string matching a GitHub token format.",
-           "Revoke and rotate; move to a secret store.", regex=_GITHUB_PAT_RE),
-    _Check("openai-api-key", Category.SECRETS, Severity.HIGH, Confidence.HIGH,
-           "Possible OpenAI API key",
-           "Found a string matching an OpenAI API key format.",
-           "Rotate the key; load it from an environment variable.",
-           regex=_OPENAI_RE),
-    _Check("slack-token", Category.SECRETS, Severity.HIGH, Confidence.MEDIUM,
-           "Possible Slack token", "Found a string matching a Slack token format.",
-           "Rotate the token.", regex=_SLACK_RE),
-    _Check("private-key-block", Category.SECRETS, Severity.HIGH, Confidence.HIGH,
-           "Private key material present",
-           "Found an embedded private key block in source.",
-           "Remove the key from the repository and rotate it.",
-           regex=_PRIVKEY_RE),
-    _Check("hard-coded-credential", Category.SECRETS, Severity.MEDIUM,
-           Confidence.MEDIUM, "Possible hard-coded credential",
-           "A credential-named variable is assigned an inline literal value.",
-           "Replace with environment variables or a secret manager and rotate.",
-           regex=_SECRET_VAR_RE),
+    _Check(
+        "aws-access-key-id",
+        Category.SECRETS,
+        Severity.HIGH,
+        Confidence.HIGH,
+        "Possible AWS Access Key ID",
+        "Found a string that matches an AWS access key ID format.",
+        "Rotate the key if real, remove it from source and store it in a "
+        "secret manager.",
+        regex=_AWS_ACCESS_RE,
+    ),
+    _Check(
+        "github-personal-access-token",
+        Category.SECRETS,
+        Severity.HIGH,
+        Confidence.HIGH,
+        "Possible GitHub token",
+        "Found a string matching a GitHub token format.",
+        "Revoke and rotate; move to a secret store.",
+        regex=_GITHUB_PAT_RE,
+    ),
+    _Check(
+        "openai-api-key",
+        Category.SECRETS,
+        Severity.HIGH,
+        Confidence.HIGH,
+        "Possible OpenAI API key",
+        "Found a string matching an OpenAI API key format.",
+        "Rotate the key; load it from an environment variable.",
+        regex=_OPENAI_RE,
+    ),
+    _Check(
+        "slack-token",
+        Category.SECRETS,
+        Severity.HIGH,
+        Confidence.MEDIUM,
+        "Possible Slack token",
+        "Found a string matching a Slack token format.",
+        "Rotate the token.",
+        regex=_SLACK_RE,
+    ),
+    _Check(
+        "private-key-block",
+        Category.SECRETS,
+        Severity.HIGH,
+        Confidence.HIGH,
+        "Private key material present",
+        "Found an embedded private key block in source.",
+        "Remove the key from the repository and rotate it.",
+        regex=_PRIVKEY_RE,
+    ),
+    _Check(
+        "hard-coded-credential",
+        Category.SECRETS,
+        Severity.MEDIUM,
+        Confidence.MEDIUM,
+        "Possible hard-coded credential",
+        "A credential-named variable is assigned an inline literal value.",
+        "Replace with environment variables or a secret manager and rotate.",
+        regex=_SECRET_VAR_RE,
+    ),
 ]
 
 # Misconfiguration checks (IAAC / Actions). Lower confidence by design.
 _MISCONFIG_CHECKS = [
-    _Check("unpinned-action-tag", Category.ACTIONS, Severity.MEDIUM,
-           Confidence.MEDIUM, "GitHub Action pinned to a mutable tag",
-           "A third-party GitHub Action is referenced by a mutable version tag; "
-           "this is a supply-chain risk.",
-           "Pin actions to a full commit SHA.", regex=_MUTABLE_ACTION_RE),
-    _Check("write-all-permissions", Category.ACTIONS, Severity.MEDIUM,
-           Confidence.MEDIUM, "Excessive workflow permissions",
-           "Workflow grants write-all permissions.",
-           "Scope permissions to the minimum required at job level.",
-           regex=_WRITE_ALL_RE),
-    _Check("public-s3-acl", Category.IAAC, Severity.MEDIUM, Confidence.MEDIUM,
-           "Publicly-readable storage", "Object/container ACL set to public-read.",
-           "Remove public ACL and use private-by-default access.",
-           regex=_PUBLIC_ACL_RE),
-    _Check("open-security-group", Category.IAAC, Severity.HIGH, Confidence.MEDIUM,
-           "Ingress open to the world",
-           "Security group allows inbound traffic from 0.0.0.0/0.",
-           "Restrict ingress to known CIDR ranges.",
-           regex=_OPEN_INGRESS_RE),
-    _Check("container-running-as-root", Category.IAAC, Severity.LOW,
-           Confidence.LOW, "Container runs as root",
-           "Image sets the container user to root.",
-           "Create and use a non-root user.",
-           regex=_USER_ROOT_RE),
+    _Check(
+        "unpinned-action-tag",
+        Category.ACTIONS,
+        Severity.MEDIUM,
+        Confidence.MEDIUM,
+        "GitHub Action pinned to a mutable tag",
+        "A third-party GitHub Action is referenced by a mutable version tag; "
+        "this is a supply-chain risk.",
+        "Pin actions to a full commit SHA.",
+        regex=_MUTABLE_ACTION_RE,
+    ),
+    _Check(
+        "write-all-permissions",
+        Category.ACTIONS,
+        Severity.MEDIUM,
+        Confidence.MEDIUM,
+        "Excessive workflow permissions",
+        "Workflow grants write-all permissions.",
+        "Scope permissions to the minimum required at job level.",
+        regex=_WRITE_ALL_RE,
+    ),
+    _Check(
+        "public-s3-acl",
+        Category.IAAC,
+        Severity.MEDIUM,
+        Confidence.MEDIUM,
+        "Publicly-readable storage",
+        "Object/container ACL set to public-read.",
+        "Remove public ACL and use private-by-default access.",
+        regex=_PUBLIC_ACL_RE,
+    ),
+    _Check(
+        "open-security-group",
+        Category.IAAC,
+        Severity.HIGH,
+        Confidence.MEDIUM,
+        "Ingress open to the world",
+        "Security group allows inbound traffic from 0.0.0.0/0.",
+        "Restrict ingress to known CIDR ranges.",
+        regex=_OPEN_INGRESS_RE,
+    ),
+    _Check(
+        "container-running-as-root",
+        Category.IAAC,
+        Severity.LOW,
+        Confidence.LOW,
+        "Container runs as root",
+        "Image sets the container user to root.",
+        "Create and use a non-root user.",
+        regex=_USER_ROOT_RE,
+    ),
 ]
 
 
@@ -140,8 +201,12 @@ class BuiltinEngine(BaseEngine):
         for f in kept:
             f.severity = cfg.severity_for(f)
         return EngineResult(
-            engine=self.name, findings=kept, status="ran", skipped_reason=None,
-            error=None, duration_ms=int((time.monotonic() - start) * 1000),
+            engine=self.name,
+            findings=kept,
+            status="ran",
+            skipped_reason=None,
+            error=None,
+            duration_ms=int((time.monotonic() - start) * 1000),
         )
 
     # parse() is unused for this engine; findings come straight from run().
@@ -159,20 +224,22 @@ def _collect_source_files(repo_path: str) -> list[str]:
     """Return repo-relative source files, honouring ignore dirs & text types."""
     out: list[str] = []
     for base, dirs, files in os.walk(repo_path):
-        dirs[:] = [d for d in dirs if d not in ALWAYS_IGNORE_DIRS and not d.startswith(".")]
+        dirs[:] = [
+            d for d in dirs if d not in ALWAYS_IGNORE_DIRS and not d.startswith(".")
+        ]
         for f in files:
             rel = os.path.relpath(os.path.join(base, f), repo_path)
             rel = rel.replace(os.sep, "/")
-            if os.path.splitext(rel)[1].lower() in TEXT_EXTENSIONS \
-                    or rel.rsplit("/", 1)[-1].upper() in (
-                    "DOCKERFILE", "MAKEFILE", "GEMFILE", "PIPFILE"):
+            if os.path.splitext(rel)[1].lower() in TEXT_EXTENSIONS or rel.rsplit(
+                "/", 1
+            )[-1].upper() in ("DOCKERFILE", "MAKEFILE", "GEMFILE", "PIPFILE"):
                 out.append(rel)
     return sorted(out)
 
 
 def _scan_file(abs_path: str, rel: str) -> list[Finding]:
     try:
-        with open(abs_path, "r", encoding="utf-8", errors="replace") as fh:
+        with open(abs_path, encoding="utf-8", errors="replace") as fh:
             lines = fh.readlines()
     except OSError:
         return []
@@ -208,8 +275,9 @@ def _finding(check: _Check, rel: str, lineno: int, line: str, match) -> Finding:
         message=check.message + " (Warden built-in heuristic - confirm manually.)",
         severity=check.severity,
         category=check.category,
-        location=Location(file=rel, start_line=lineno, end_line=lineno,
-                          snippet=snippet),
+        location=Location(
+            file=rel, start_line=lineno, end_line=lineno, snippet=snippet
+        ),
         confidence=check.confidence,
         remediation=check.remediation,
         metadata={"heuristic": True, "secret_redacted": redacted},

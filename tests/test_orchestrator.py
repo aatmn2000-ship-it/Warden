@@ -32,24 +32,28 @@ class OrchestratorIntegrationTest(unittest.TestCase):
 
     def test_findings_found(self):
         s = self.result.summary
-        self.assertGreater(s.after_dedup, 0, "builtin heuristics should find "
-                                             "issues in the demo repo")
+        self.assertGreater(
+            s.after_dedup, 0, "builtin heuristics should find issues in the demo repo"
+        )
         self.assertGreaterEqual(s.total_findings, s.after_dedup)
 
     def test_high_severity_secret(self):
-        secrets = [f for f in self.result.deduplicated
-                   if f.category.value == "secrets"]
+        secrets = [f for f in self.result.deduplicated if f.category.value == "secrets"]
         self.assertTrue(secrets, "demo contains hard-coded credentials")
         self.assertGreaterEqual(max(f.severity for f in secrets), Severity.HIGH)
 
     def test_all_findings_have_relative_paths(self):
         for f in self.result.deduplicated:
-            self.assertTrue(f.location is None or f.location.file == ""
-                            or not f.location.file.startswith("/"),
-                            f.location.file if f.location else "none")
+            self.assertTrue(
+                f.location is None
+                or f.location.file == ""
+                or not f.location.file.startswith("/"),
+                f.location.file if f.location else "none",
+            )
 
     def test_no_secret_payloads_leak(self):
         import json
+
         for f in self.result.deduplicated:
             txt = json.dumps(f.to_dict())
             self.assertNotIn("AKIAIOSFODNN7EXAMPLE", txt)

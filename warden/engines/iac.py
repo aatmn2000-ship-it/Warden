@@ -55,8 +55,10 @@ class CheckovEngine(BaseEngine):
         args = [a for a in self.settings.extra_args if a != SOFT_FAIL]
         cmd = [
             self.binary_path or "checkov",
-            "-d", repo_path,
-            "--output", "json",
+            "-d",
+            repo_path,
+            "--output",
+            "json",
             "--compact",
             "--quiet",
             *args,
@@ -94,8 +96,7 @@ def _to_finding(check: dict, check_type: str) -> Finding | None:
     if not check_id:
         return None
     name = str(check.get("check_name") or "").strip()
-    file = _norm_path(check.get("repo_file_path")
-                      or check.get("file") or "")
+    file = _norm_path(check.get("repo_file_path") or check.get("file") or "")
     if not file:
         # checkov sometimes gives an absolute path only; strip repo root later
         file = _basename_only(check.get("file"))
@@ -114,7 +115,9 @@ def _to_finding(check: dict, check_type: str) -> Finding | None:
         severity=sev,
         category=category,
         location=Location(
-            file=file, start_line=start_line, end_line=end_line,
+            file=file,
+            start_line=start_line,
+            end_line=end_line,
             snippet=_clamp(check.get("code_block")),
         ),
         remediation=(f"See guideline: {guideline}" if guideline else None),

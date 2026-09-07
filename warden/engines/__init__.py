@@ -18,13 +18,13 @@ from .secrets import GitleaksEngine
 
 # Order matters: it is the default execution order and report display order.
 _BUILTIN_ENGINES: list[type[BaseEngine]] = [
-    GitleaksEngine,     # secrets
-    SemgrepEngine,      # source SAST
-    OSVEngine,          # dependencies / supply chain
-    TrivyEngine,        # dependencies + container + misconfig
-    CheckovEngine,      # infrastructure-as-code
-    ZizmorEngine,       # GitHub Actions / CI-CD
-    BuiltinEngine,      # offline deterministic fallback heuristics
+    GitleaksEngine,  # secrets
+    SemgrepEngine,  # source SAST
+    OSVEngine,  # dependencies / supply chain
+    TrivyEngine,  # dependencies + container + misconfig
+    CheckovEngine,  # infrastructure-as-code
+    ZizmorEngine,  # GitHub Actions / CI-CD
+    BuiltinEngine,  # offline deterministic fallback heuristics
 ]
 
 
@@ -37,8 +37,9 @@ def engine_classes() -> dict[str, type[BaseEngine]]:
     return {cls.name: cls for cls in _BUILTIN_ENGINES}
 
 
-def instantiate_engines(settings_map: dict[str, EngineSettings] | None = None)\
-        -> list[BaseEngine]:
+def instantiate_engines(
+    settings_map: dict[str, EngineSettings] | None = None,
+) -> list[BaseEngine]:
     """Create one adapter per engine, applying any provided per-engine settings."""
     settings_map = settings_map or {}
     out = []

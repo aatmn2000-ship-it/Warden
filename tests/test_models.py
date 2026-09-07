@@ -33,8 +33,12 @@ class SeverityTest(unittest.TestCase):
 class FindingTest(unittest.TestCase):
     def test_dict_location_coercion(self):
         f = Finding(
-            engine="gitleaks", rule_id="aws", title="t", message="m",
-            severity="high", category="secrets",
+            engine="gitleaks",
+            rule_id="aws",
+            title="t",
+            message="m",
+            severity="high",
+            category="secrets",
             location={"file": "a.py", "start_line": 3},
         )
         self.assertIsInstance(f.location, Location)
@@ -43,10 +47,20 @@ class FindingTest(unittest.TestCase):
         self.assertEqual(f.location.display, "a.py:3")
 
     def test_uid_stable(self):
-        f1 = Finding(engine="g", rule_id="r", title="t", message="m",
-                     location=Location(file="x.py", start_line=1))
-        f2 = Finding(engine="g", rule_id="r", title="t", message="m",
-                     location=Location(file="x.py", start_line=1))
+        f1 = Finding(
+            engine="g",
+            rule_id="r",
+            title="t",
+            message="m",
+            location=Location(file="x.py", start_line=1),
+        )
+        f2 = Finding(
+            engine="g",
+            rule_id="r",
+            title="t",
+            message="m",
+            location=Location(file="x.py", start_line=1),
+        )
         self.assertEqual(f1.uid, f2.uid)
 
     def test_location_range_display(self):
@@ -57,15 +71,34 @@ class FindingTest(unittest.TestCase):
 class ScanResultTest(unittest.TestCase):
     def test_summary_counts(self):
         fs = [
-            Finding(engine="g", rule_id="a", title="t", message="m",
-                    severity=Severity.CRITICAL, category=Category.SECRETS,
-                    location=Location(file="a.py")),
-            Finding(engine="s", rule_id="b", title="t", message="m",
-                    severity=Severity.LOW, category=Category.CODE,
-                    location=Location(file="b.py")),
+            Finding(
+                engine="g",
+                rule_id="a",
+                title="t",
+                message="m",
+                severity=Severity.CRITICAL,
+                category=Category.SECRETS,
+                location=Location(file="a.py"),
+            ),
+            Finding(
+                engine="s",
+                rule_id="b",
+                title="t",
+                message="m",
+                severity=Severity.LOW,
+                category=Category.CODE,
+                location=Location(file="b.py"),
+            ),
         ]
-        r = ScanResult(repository={}, started_at="", ended_at="", duration_ms=0,
-                       config={}, findings=fs, deduplicated=fs)
+        r = ScanResult(
+            repository={},
+            started_at="",
+            ended_at="",
+            duration_ms=0,
+            config={},
+            findings=fs,
+            deduplicated=fs,
+        )
         s = r.compute_summary()
         self.assertIsInstance(s, ScanSummary)
         self.assertEqual(s.total_findings, 2)

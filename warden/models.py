@@ -25,10 +25,12 @@ class Severity(str, Enum):
     def rank(self) -> int:
         return _SEVERITY_RANK[self]
 
-    def __lt__(self, other: "Severity") -> bool:
+    # mypy: comparing Severity members is intentional; ignore the LSP mismatch
+    # that str enums trigger.
+    def __lt__(self, other: Severity) -> bool:  # type: ignore[override]
         return self.rank < other.rank
 
-    def __le__(self, other: "Severity") -> bool:
+    def __le__(self, other: Severity) -> bool:  # type: ignore[override]
         return self.rank <= other.rank
 
 
@@ -79,13 +81,13 @@ class Category(str, Enum):
     correlated even though each engine has its own rule taxonomy.
     """
 
-    SECRETS = "secrets"                 # credentials / secrets (Gitleaks, baseline)
-    CODE = "code"                       # source-code SAST (Semgrep, CodeQL later)
-    DEPENDENCY = "dependency"           # software composition / SCA (OSV, Trivy vuln)
-    CONTAINER = "container"             # container / image (Trivy image)
-    IAAC = "iaac"                       # infrastructure-as-code & config (Checkov, Trivy config)
-    ACTIONS = "actions"                 # CI/CD & GitHub Actions (zizmor)
-    HEURISTIC = "heuristic"             # deterministic built-in fallback checks
+    SECRETS = "secrets"  # credentials / secrets (Gitleaks, baseline)
+    CODE = "code"  # source-code SAST (Semgrep, CodeQL later)
+    DEPENDENCY = "dependency"  # software composition / SCA (OSV, Trivy vuln)
+    CONTAINER = "container"  # container / image (Trivy image)
+    IAAC = "iaac"  # infrastructure-as-code & config (Checkov, Trivy config)
+    ACTIONS = "actions"  # CI/CD & GitHub Actions (zizmor)
+    HEURISTIC = "heuristic"  # deterministic built-in fallback checks
     UNKNOWN = "unknown"
 
 
@@ -171,11 +173,18 @@ class Finding:
     @property
     def uid(self) -> str:
         """Stable unique id used for dedup bookkeeping and cross-refs."""
-        return _fingerprint(f"{self.engine}|{self.rule_id}|{self.location.display if self.location else '-'}|{self.message}")
+        return _fingerprint(
+            f"{self.engine}|{self.rule_id}|{self.location.display if self.location else '-'}|{self.message}"
+        )
 
     @property
     def sort_key(self):
-        return (-self.severity.rank, self.engine, self.category.value, self.location.display if self.location else "")
+        return (
+            -self.severity.rank,
+            self.engine,
+            self.category.value,
+            self.location.display if self.location else "",
+        )
 
     def to_dict(self) -> dict:
         d = dataclasses.asdict(self)
@@ -218,8 +227,8 @@ class ScanResult:
     duration_ms: int
     config: dict
     engines: list[EngineRun] = field(default_factory=list)
-    findings: list[Finding] = field(default_factory=list)       # normalized (pre-dedup)
-    deduplicated: list[Finding] = field(default_factory=list)   # after dedup
+    findings: list[Finding] = field(default_factory=list)  # normalized (pre-dedup)
+    deduplicated: list[Finding] = field(default_factory=list)  # after dedup
     summary: ScanSummary | None = None
 
     def compute_summary(self) -> ScanSummary:
@@ -251,9 +260,12 @@ class ScanResult:
 
 
 def _fingerprint(text: str) -> str:
+    """Stable, non-cryptographic id for dedup bookkeeping (not security)."""
     import hashlib
 
-    return hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()  # noqa: S324 (non-security id)
+    return hashlib.sha1(
+        text.encode("utf-8", "replace"), usedforsecurity=False
+    ).hexdigest()
 
 
 def findings_as_dict(findings: list[Finding]) -> list[dict]:

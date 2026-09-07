@@ -57,8 +57,9 @@ class OSVEngine(BaseEngine):
                 version = pkg.get("version") or "?"
                 ecosystem = pkg.get("ecosystem") or ""
                 for vuln in pkg_group.get("vulnerabilities") or []:
-                    findings.append(_vuln(source_path, source_type,
-                                          name, version, ecosystem, vuln))
+                    findings.append(
+                        _vuln(source_path, source_type, name, version, ecosystem, vuln)
+                    )
         return findings
 
 
@@ -72,12 +73,19 @@ def _vuln(source_path, source_type, name, version, ecosystem, vuln: dict) -> Fin
     cvss = _cvss_from(vuln.get("severity")) or _cvss_db(db_specific)
     title = summary or f"{name} is affected by {vid}"
     loc = Location(file=_norm(source_path))
-    msg = (summary + (". " + details if details else "")) if summary else \
-        f"{name}@{version} ({ecosystem}) has a known vulnerability {vid}."
+    msg = (
+        (summary + (". " + details if details else ""))
+        if summary
+        else f"{name}@{version} ({ecosystem}) has a known vulnerability {vid}."
+    )
     meta = {
-        "package": name, "version": version, "ecosystem": ecosystem,
-        "source": source_path, "source_type": source_type,
-        "aliases": aliases, "modified": vuln.get("modified"),
+        "package": name,
+        "version": version,
+        "ecosystem": ecosystem,
+        "source": source_path,
+        "source_type": source_type,
+        "aliases": aliases,
+        "modified": vuln.get("modified"),
         "references": [r.get("url") for r in (vuln.get("references") or [])],
     }
     return Finding(

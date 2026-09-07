@@ -53,15 +53,14 @@ class TrivyEngine(BaseEngine):
     expected_exit_codes = (0, 1)
 
     def _collect(self, repo_path: str, cfg) -> subprocess.CompletedProcess:
-        args = [
-            a for a in self.settings.extra_args
-            if a != "--exit-code"
-        ]
+        args = [a for a in self.settings.extra_args if a != "--exit-code"]
         cmd = [
             self.binary_path or "trivy",
             "fs",
-            "--format", "json",
-            "--scanners", "vuln,secret,misconfig",
+            "--format",
+            "json",
+            "--scanners",
+            "vuln,secret,misconfig",
             "--no-progress",
             *args,
             repo_path,
@@ -104,10 +103,10 @@ def _vuln_finding(target: str, ftype: str, v: dict) -> Finding:
     loc = Location(file=target)
     cvss = _pick_cvss(v.get("CVSS"))
     sev = _sev(v.get("Severity"))
-    msg = (
-        f"{pkg}@{installed} is vulnerable ({cve}): {title}"
-        + (f". Fix by upgrading to {fixed}." if fixed else ". No fixed version "
-           "listed by the advisory.")
+    msg = f"{pkg}@{installed} is vulnerable ({cve}): {title}" + (
+        f". Fix by upgrading to {fixed}."
+        if fixed
+        else ". No fixed version listed by the advisory."
     )
     return Finding(
         engine="trivy",
@@ -163,7 +162,7 @@ def _secret_finding(target: str, s: dict) -> Finding:
         rule_id=s.get("RuleID") or "secret",
         title=(s.get("Title") or s.get("RuleID") or "Secret detected"),
         message=f"Possible secret detected by Trivy ({s.get('RuleID')}). "
-                "Treat as compromised and rotate.",
+        "Treat as compromised and rotate.",
         severity=_sev(s.get("Severity")),
         category=Category.SECRETS,
         location=loc,
@@ -199,12 +198,12 @@ def _pick_cvss(cvss) -> float | None:
 
 
 def _nested(obj: dict, *keys) -> int | None:
-    cur = obj
+    node: object = obj
     for k in keys:
-        if not isinstance(cur, dict):
+        if not isinstance(node, dict):
             return None
-        cur = cur.get(k)
-    return _int(cur)
+        node = node.get(k)
+    return _int(node)
 
 
 def _int(v) -> int | None:

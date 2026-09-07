@@ -16,30 +16,47 @@ from warden.reports import get_reporter
 
 def build_scan():
     fs = [
-        Finding(engine="gitleaks", rule_id="aws-access-token", title="AWS key",
-                message="AWS access key found.", severity=Severity.HIGH,
-                category=Category.SECRETS,
-                location=Location(file="app.py", start_line=7, end_line=7,
-                                  snippet="aws = 'AKIA...'"),
-                remediation="Rotate the key.", confidence=None),
-        Finding(engine="osv", rule_id="GHSA-x", title="requests vuln",
-                message="requests is vulnerable.", severity=Severity.CRITICAL,
-                category=Category.DEPENDENCY,
-                location=Location(file="requirements.txt"),
-                metadata={"aliases": ["CVE-2018-1"]}),
+        Finding(
+            engine="gitleaks",
+            rule_id="aws-access-token",
+            title="AWS key",
+            message="AWS access key found.",
+            severity=Severity.HIGH,
+            category=Category.SECRETS,
+            location=Location(
+                file="app.py", start_line=7, end_line=7, snippet="aws = 'AKIA...'"
+            ),
+            remediation="Rotate the key.",
+            confidence=None,
+        ),
+        Finding(
+            engine="osv",
+            rule_id="GHSA-x",
+            title="requests vuln",
+            message="requests is vulnerable.",
+            severity=Severity.CRITICAL,
+            category=Category.DEPENDENCY,
+            location=Location(file="requirements.txt"),
+            metadata={"aliases": ["CVE-2018-1"]},
+        ),
     ]
     engines = [
-        EngineRun(engine="gitleaks", display_name="Gitleaks", status="ran",
-                  findings_count=1),
-        EngineRun(engine="builtin", display_name="Builtin", status="ran",
-                  findings_count=1),
+        EngineRun(
+            engine="gitleaks", display_name="Gitleaks", status="ran", findings_count=1
+        ),
+        EngineRun(
+            engine="builtin", display_name="Builtin", status="ran", findings_count=1
+        ),
     ]
     scan = ScanResult(
-        repository={"source": "owner/repo", "head_commit": "a" * 40,
-                    "path": "/x"},
-        started_at="2026-01-01T00:00:00Z", ended_at="2026-01-01T00:00:01Z",
-        duration_ms=500, config={}, engines=engines,
-        findings=fs, deduplicated=fs,
+        repository={"source": "owner/repo", "head_commit": "a" * 40, "path": "/x"},
+        started_at="2026-01-01T00:00:00Z",
+        ended_at="2026-01-01T00:00:01Z",
+        duration_ms=500,
+        config={},
+        engines=engines,
+        findings=fs,
+        deduplicated=fs,
     )
     scan.compute_summary()
     return scan

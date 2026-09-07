@@ -26,7 +26,7 @@ later AI correlation stage, not deterministic dedup.
 
 from __future__ import annotations
 
-from typing import Iterable, Sequence
+from collections.abc import Iterable, Sequence
 
 from ..models import Category, Finding
 
@@ -125,14 +125,16 @@ def _correlate(findings: Sequence[Finding]) -> list[Finding]:
 
 def _exact_signature(f: Finding) -> frozenset:
     loc = f.location
-    return frozenset((
-        f.engine,
-        f.category.value,
-        f.rule_id,
-        loc.file if loc else "",
-        str(loc.start_line if loc and loc.start_line else ""),
-        str(loc.end_line if loc and loc.end_line else ""),
-    ))
+    return frozenset(
+        (
+            f.engine,
+            f.category.value,
+            f.rule_id,
+            loc.file if loc else "",
+            str(loc.start_line if loc and loc.start_line else ""),
+            str(loc.end_line if loc and loc.end_line else ""),
+        )
+    )
 
 
 def _dependency_ids(f: Finding) -> set[str]:
@@ -148,8 +150,21 @@ def _dependency_ids(f: Finding) -> set[str]:
 def _canonical_vuln_id(value: str) -> str:
     """Normalize a vuln id across aliases so CVE/GHSA/OSV/GO/RUSTSEC unify."""
     v = (value or "").strip().upper()
-    for prefix in ("CVE-", "GHSA-", "GO-", "RUSTSEC-", "OSV-", "PYSEC-",
-                   "GMS-", "DSA-", "DLA-", "ALAS", "RHSA-", "USN-", "NSWG-"):
+    for prefix in (
+        "CVE-",
+        "GHSA-",
+        "GO-",
+        "RUSTSEC-",
+        "OSV-",
+        "PYSEC-",
+        "GMS-",
+        "DSA-",
+        "DLA-",
+        "ALAS",
+        "RHSA-",
+        "USN-",
+        "NSWG-",
+    ):
         if v.startswith(prefix):
             return v
     return v

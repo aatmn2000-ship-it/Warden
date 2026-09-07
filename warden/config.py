@@ -30,11 +30,11 @@ class EngineSettings:
     # Prefer running through a container runtime (docker/podman) when the
     # local binary is missing. Requires the runtime to be installed.
     containerize: bool = False
-    image: str | None = None          # engine container image override
+    image: str | None = None  # engine container image override
     extra_args: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "EngineSettings":
+    def from_dict(cls, d: dict) -> EngineSettings:
         return cls(
             enabled=bool(d.get("enabled", True)),
             binary=d.get("binary"),
@@ -123,8 +123,8 @@ class WardenConfig:
 
     # ------------------------------------------------------------------ io --
     @classmethod
-    def load(cls, path: str) -> "WardenConfig":
-        text = open(path, "r", encoding="utf-8").read()
+    def load(cls, path: str) -> WardenConfig:
+        text = open(path, encoding="utf-8").read()
         if path.endswith(".json"):
             data = json.loads(text)
             return cls.from_dict(data)
@@ -132,7 +132,7 @@ class WardenConfig:
         return cls.from_dict(data)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "WardenConfig":
+    def from_dict(cls, data: dict) -> WardenConfig:
         engines = {
             name: EngineSettings.from_dict(settings)
             for name, settings in (data.get("engines") or {}).items()
@@ -145,11 +145,13 @@ class WardenConfig:
         cfg.exclude_paths = list(data.get("exclude_paths", []))
         cfg.severity_overrides = dict(data.get("severity_overrides", {}))
         cfg.engine_timeout = int(data.get("engine_timeout", cfg.engine_timeout))
-        cfg.builtin_heuristics = bool(data.get("builtin_heuristics", cfg.builtin_heuristics))
+        cfg.builtin_heuristics = bool(
+            data.get("builtin_heuristics", cfg.builtin_heuristics)
+        )
         return cfg
 
     @classmethod
-    def discover_in(cls, path: str) -> "WardenConfig | None":
+    def discover_in(cls, path: str) -> WardenConfig | None:
         """Load a config file found in ``path`` if one exists, else None."""
         for name in DEFAULT_CONFIG_FILENAMES:
             candidate = os.path.join(path, name)
@@ -211,19 +213,19 @@ def _parse_tomlish(text: str) -> dict:
             continue
         if "=" not in line:
             continue
-        key, _, val = line.partition("=")
+        key, _, raw_val = line.partition("=")
         key = key.strip()
         if key.startswith(('"', "'")) and key.endswith(('"', "'")):
             key = ast.literal_eval(key)
-        val = val.strip()
-        if re.match(r"^\d+$", val):
-            val = int(val)
-        elif val.lower() in ("true", "false"):
-            val = val.lower() == "true"
+        raw_val = raw_val.strip()
+        if re.match(r"^\d+$", raw_val):
+            parsed: object = int(raw_val)
+        elif raw_val.lower() in ("true", "false"):
+            parsed = raw_val.lower() == "true"
         else:
             try:
-                val = ast.literal_eval(val)
+                parsed = ast.literal_eval(raw_val)
             except (ValueError, SyntaxError):
-                val = val.strip('"').strip("'")
-        current_table[key] = val
+                parsed = raw_val.strip('"').strip("'")
+        current_table[key] = parsed
     return root

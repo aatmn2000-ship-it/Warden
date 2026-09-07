@@ -32,9 +32,14 @@ from ..util import run_command
 from .base import BaseEngine
 
 _SEVERITY = {
-    "critical": Severity.CRITICAL, "high": Severity.HIGH, "error": Severity.HIGH,
-    "medium": Severity.MEDIUM, "warning": Severity.MEDIUM, "low": Severity.LOW,
-    "informational": Severity.INFO, "info": Severity.INFO,
+    "critical": Severity.CRITICAL,
+    "high": Severity.HIGH,
+    "error": Severity.HIGH,
+    "medium": Severity.MEDIUM,
+    "warning": Severity.MEDIUM,
+    "low": Severity.LOW,
+    "informational": Severity.INFO,
+    "info": Severity.INFO,
 }
 
 
@@ -46,8 +51,11 @@ class ZizmorEngine(BaseEngine):
     expected_exit_codes = (0, 1)
 
     def _collect(self, repo_path: str, cfg) -> subprocess.CompletedProcess:
-        args = [a for a in self.settings.extra_args
-                if a not in ("--format", "--format=json", "--format=json-v1")]
+        args = [
+            a
+            for a in self.settings.extra_args
+            if a not in ("--format", "--format=json", "--format=json-v1")
+        ]
         # include explicit json selection unless the user overrode with their own
         cmd = [self.binary_path or "zizmor", "--format=json", *args, repo_path]
         return run_command(cmd, cwd=repo_path, timeout=cfg.engine_timeout)
@@ -83,8 +91,10 @@ def _v1(item: dict) -> Finding:
     severity = _sev(det.get("severity"))
     confidence = _conf(det.get("confidence"))
     locs = item.get("locations") or []
-    primary = next((l for l in locs if (l.get("kind") or "").lower() == "primary"),
-                   (locs[0] if locs else {}))
+    primary = next(
+        (loc for loc in locs if (loc.get("kind") or "").lower() == "primary"),
+        (locs[0] if locs else {}),
+    )
     path, row, col, feature = _location_details(primary)
     return Finding(
         engine="zizmor",
@@ -93,8 +103,9 @@ def _v1(item: dict) -> Finding:
         message=_help(item, desc),
         severity=severity,
         category=Category.ACTIONS,
-        location=Location(file=path, start_line=row, end_line=row,
-                          start_column=col, snippet=feature),
+        location=Location(
+            file=path, start_line=row, end_line=row, start_column=col, snippet=feature
+        ),
         confidence=confidence,
         remediation=_help(item, None),
         metadata={

@@ -57,9 +57,12 @@ class GitleaksEngine(BaseEngine):
             "detect",
             "--no-banner",
             "--redact",
-            "--source", repo_path,
-            "--report-format", "json",
-            "--report-path", report,
+            "--source",
+            repo_path,
+            "--report-format",
+            "json",
+            "--report-path",
+            report,
         ] + self.settings.extra_args
         proc = run_command(cmd, cwd=repo_path, timeout=cfg.engine_timeout)
         proc.warden_report = report  # type: ignore[attr-defined]
@@ -69,7 +72,7 @@ class GitleaksEngine(BaseEngine):
         report = getattr(proc, "warden_report", None)
         if report and __import__("os").path.exists(report):
             try:
-                with open(report, "r", encoding="utf-8") as fh:
+                with open(report, encoding="utf-8") as fh:
                     return fh.read()
             finally:
                 __import__("os").unlink(report)
@@ -99,35 +102,51 @@ class GitleaksEngine(BaseEngine):
                 end_column=_int(item.get("EndColumn")),
                 snippet=redacted_snippet[:400] or None,
             )
-            findings.append(Finding(
-                engine=self.name,
-                rule_id=rule_id,
-                title=title,
-                message=(desc or title) + " (secret redacted by Warden before "
-                        "reporting; treat as compromised and rotate).",
-                severity=severity,
-                category=Category.SECRETS,
-                location=loc,
-                remediation=self._remediation(rule_id),
-                confidence=Confidence.HIGH,
-                metadata={
-                    "secret_redacted": True,
-                    "entropy": ent,
-                    "commit": item.get("Commit"),
-                    "date": item.get("Date"),
-                    "fingerprint": item.get("Fingerprint"),
-                    "match_redacted": _redact(match, secret),
-                },
-            ))
+            findings.append(
+                Finding(
+                    engine=self.name,
+                    rule_id=rule_id,
+                    title=title,
+                    message=(desc or title) + " (secret redacted by Warden before "
+                    "reporting; treat as compromised and rotate).",
+                    severity=severity,
+                    category=Category.SECRETS,
+                    location=loc,
+                    remediation=self._remediation(rule_id),
+                    confidence=Confidence.HIGH,
+                    metadata={
+                        "secret_redacted": True,
+                        "entropy": ent,
+                        "commit": item.get("Commit"),
+                        "date": item.get("Date"),
+                        "fingerprint": item.get("Fingerprint"),
+                        "match_redacted": _redact(match, secret),
+                    },
+                )
+            )
         return findings
 
     @staticmethod
     def _severity_for(rule_id: str) -> Severity:
         r = rule_id.lower()
-        high_hint = any(k in r for k in (
-            "aws", "github", "private", "ssh", "slack", "stripe", "google",
-            "openai", "api", "token", "secret", "password", "database",
-        ))
+        high_hint = any(
+            k in r
+            for k in (
+                "aws",
+                "github",
+                "private",
+                "ssh",
+                "slack",
+                "stripe",
+                "google",
+                "openai",
+                "api",
+                "token",
+                "secret",
+                "password",
+                "database",
+            )
+        )
         return Severity.HIGH if high_hint else Severity.MEDIUM
 
     @staticmethod

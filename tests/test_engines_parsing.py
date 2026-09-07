@@ -17,16 +17,24 @@ def first(fs):
 
 
 class GitleaksParseTest(unittest.TestCase):
-    payload = json.dumps([{
-        "RuleID": "aws-access-token",
-        "Description": "AWS",
-        "StartLine": 7, "EndLine": 7,
-        "StartColumn": 5, "EndColumn": 20,
-        "Match": "AKIAIOSFODNN7EXAMPLE",
-        "Secret": "AKIAIOSFODNN7EXAMPLE",
-        "File": "app.py",
-        "Commit": "abc123", "Entropy": 3.4, "Date": "2026-01-01",
-    }])
+    payload = json.dumps(
+        [
+            {
+                "RuleID": "aws-access-token",
+                "Description": "AWS",
+                "StartLine": 7,
+                "EndLine": 7,
+                "StartColumn": 5,
+                "EndColumn": 20,
+                "Match": "AKIAIOSFODNN7EXAMPLE",
+                "Secret": "AKIAIOSFODNN7EXAMPLE",
+                "File": "app.py",
+                "Commit": "abc123",
+                "Entropy": 3.4,
+                "Date": "2026-01-01",
+            }
+        ]
+    )
 
     def test_parse(self):
         fs = GitleaksEngine().parse(self.payload)
@@ -43,21 +51,25 @@ class GitleaksParseTest(unittest.TestCase):
 
 
 class SemgrepParseTest(unittest.TestCase):
-    payload = json.dumps({
-        "results": [{
-            "check_id": "python.lang.security.audit.eval-usage.eval-usage",
-            "path": "src/app.py",
-            "start": {"line": 12, "col": 5},
-            "end": {"line": 12, "col": 9},
-            "extra": {
-                "message": "Detected use of eval",
-                "severity": "WARNING",
-                "lines": "x = eval(user)",
-                "metadata": {"cwe": ["CWE-95"]},
-            },
-        }],
-        "errors": [],
-    })
+    payload = json.dumps(
+        {
+            "results": [
+                {
+                    "check_id": "python.lang.security.audit.eval-usage.eval-usage",
+                    "path": "src/app.py",
+                    "start": {"line": 12, "col": 5},
+                    "end": {"line": 12, "col": 9},
+                    "extra": {
+                        "message": "Detected use of eval",
+                        "severity": "WARNING",
+                        "lines": "x = eval(user)",
+                        "metadata": {"cwe": ["CWE-95"]},
+                    },
+                }
+            ],
+            "errors": [],
+        }
+    )
 
     def test_parse(self):
         fs = SemgrepEngine().parse(self.payload)
@@ -71,22 +83,28 @@ class SemgrepParseTest(unittest.TestCase):
 
 
 class CheckovParseTest(unittest.TestCase):
-    payload = json.dumps([{
-        "check_type": "terraform",
-        "results": {
-            "failed_checks": [{
-                "check_id": "CKV_AWS_20",
-                "check_name": "S3 Bucket has an ACL defined which allows public access",
-                "file": "/repo/infra/main.tf",
-                "repo_file_path": "/infra/main.tf",
-                "file_line_range": [3, 5],
-                "resource": "aws_s3_bucket.example",
-                "check_result": {"result": "FAILED"},
-                "severity": "HIGH",
-                "guideline": "https://example.com/CKV_AWS_20",
-            }]
-        },
-    }])
+    payload = json.dumps(
+        [
+            {
+                "check_type": "terraform",
+                "results": {
+                    "failed_checks": [
+                        {
+                            "check_id": "CKV_AWS_20",
+                            "check_name": "S3 Bucket has an ACL defined which allows public access",
+                            "file": "/repo/infra/main.tf",
+                            "repo_file_path": "/infra/main.tf",
+                            "file_line_range": [3, 5],
+                            "resource": "aws_s3_bucket.example",
+                            "check_result": {"result": "FAILED"},
+                            "severity": "HIGH",
+                            "guideline": "https://example.com/CKV_AWS_20",
+                        }
+                    ]
+                },
+            }
+        ]
+    )
 
     def test_parse(self):
         fs = CheckovEngine().parse(self.payload)
@@ -100,22 +118,35 @@ class CheckovParseTest(unittest.TestCase):
 
 
 class OSVParseTest(unittest.TestCase):
-    payload = json.dumps({
-        "results": [{
-            "source": {"path": "requirements.txt", "type": "lockfile"},
-            "packages": [{
-                "package": {"name": "requests", "version": "2.20.0",
-                            "ecosystem": "PyPI"},
-                "vulnerabilities": [{
-                    "id": "GHSA-mq4v-3h2p-3x3w",
-                    "aliases": ["CVE-2018-18074"],
-                    "summary": "requests through 2.19.1 has SSRF",
-                    "severity": [{"type": "CVSS_V3", "score": "8.1"}],
-                    "affected": [{"ranges": [{"events": [{"fixed": "2.20.0"}]}]}],
-                }],
-            }],
-        }]
-    })
+    payload = json.dumps(
+        {
+            "results": [
+                {
+                    "source": {"path": "requirements.txt", "type": "lockfile"},
+                    "packages": [
+                        {
+                            "package": {
+                                "name": "requests",
+                                "version": "2.20.0",
+                                "ecosystem": "PyPI",
+                            },
+                            "vulnerabilities": [
+                                {
+                                    "id": "GHSA-mq4v-3h2p-3x3w",
+                                    "aliases": ["CVE-2018-18074"],
+                                    "summary": "requests through 2.19.1 has SSRF",
+                                    "severity": [{"type": "CVSS_V3", "score": "8.1"}],
+                                    "affected": [
+                                        {"ranges": [{"events": [{"fixed": "2.20.0"}]}]}
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        }
+    )
 
     def test_parse(self):
         fs = OSVEngine().parse(self.payload)
@@ -129,35 +160,53 @@ class OSVParseTest(unittest.TestCase):
 
 
 class TrivyParseTest(unittest.TestCase):
-    payload = json.dumps({
-        "Results": [
-            {
-                "Target": "requirements.txt", "Class": "lang-pkgs", "Type": "pip",
-                "Vulnerabilities": [{
-                    "VulnerabilityID": "CVE-2018-18074",
-                    "PkgName": "requests", "InstalledVersion": "2.20.0",
-                    "FixedVersion": "2.21.0", "Severity": "HIGH",
-                    "Title": "requests SSRF", "CVSS": {"nvd": {"V3Score": 8.1}},
-                }],
-            },
-            {
-                "Target": "infra/main.tf",
-                "Misconfigurations": [{
-                    "ID": "AVD-AWS-0086", "Title": "S3 public access",
-                    "Severity": "CRITICAL",
-                    "CauseMetadata": {"StartLine": 3, "EndLine": 5},
-                    "Message": "bucket is public",
-                }],
-            },
-            {
-                "Target": "config.py",
-                "Secrets": [{
-                    "RuleID": "aws-access-key-id", "Severity": "CRITICAL",
-                    "StartLine": 2, "EndLine": 2, "Match": "AKIA...", "Title": "AWS",
-                }],
-            },
-        ]
-    })
+    payload = json.dumps(
+        {
+            "Results": [
+                {
+                    "Target": "requirements.txt",
+                    "Class": "lang-pkgs",
+                    "Type": "pip",
+                    "Vulnerabilities": [
+                        {
+                            "VulnerabilityID": "CVE-2018-18074",
+                            "PkgName": "requests",
+                            "InstalledVersion": "2.20.0",
+                            "FixedVersion": "2.21.0",
+                            "Severity": "HIGH",
+                            "Title": "requests SSRF",
+                            "CVSS": {"nvd": {"V3Score": 8.1}},
+                        }
+                    ],
+                },
+                {
+                    "Target": "infra/main.tf",
+                    "Misconfigurations": [
+                        {
+                            "ID": "AVD-AWS-0086",
+                            "Title": "S3 public access",
+                            "Severity": "CRITICAL",
+                            "CauseMetadata": {"StartLine": 3, "EndLine": 5},
+                            "Message": "bucket is public",
+                        }
+                    ],
+                },
+                {
+                    "Target": "config.py",
+                    "Secrets": [
+                        {
+                            "RuleID": "aws-access-key-id",
+                            "Severity": "CRITICAL",
+                            "StartLine": 2,
+                            "EndLine": 2,
+                            "Match": "AKIA...",
+                            "Title": "AWS",
+                        }
+                    ],
+                },
+            ]
+        }
+    )
 
     def test_parse_all_classes(self):
         fs = TrivyEngine().parse(self.payload)
@@ -172,27 +221,35 @@ class TrivyParseTest(unittest.TestCase):
 
 
 class ZizmorParseTest(unittest.TestCase):
-    payload = json.dumps([{
-        "ident": "template-injection",
-        "desc": "code injection via template expansion",
-        "url": "https://docs.zizmor.sh/audits/#template-injection",
-        "determinations": {"confidence": "High", "severity": "High"},
-        "locations": [{
-            "symbolic": {
-                "key": {"Local": {"verbatim_path": "./.github/workflows/ci.yml"}},
-                "kind": "Primary",
-            },
-            "concrete": {
-                "location": {
-                    "start_point": {"row": 6, "column": 29},
-                    "end_point": {"row": 6, "column": 53},
-                },
-                "feature": "echo \"${{ github.event.issue.title }}\"",
-            },
-        }],
-        "ignored": False,
-        "fixes": [{"title": "replace expression with env var"}],
-    }])
+    payload = json.dumps(
+        [
+            {
+                "ident": "template-injection",
+                "desc": "code injection via template expansion",
+                "url": "https://docs.zizmor.sh/audits/#template-injection",
+                "determinations": {"confidence": "High", "severity": "High"},
+                "locations": [
+                    {
+                        "symbolic": {
+                            "key": {
+                                "Local": {"verbatim_path": "./.github/workflows/ci.yml"}
+                            },
+                            "kind": "Primary",
+                        },
+                        "concrete": {
+                            "location": {
+                                "start_point": {"row": 6, "column": 29},
+                                "end_point": {"row": 6, "column": 53},
+                            },
+                            "feature": 'echo "${{ github.event.issue.title }}"',
+                        },
+                    }
+                ],
+                "ignored": False,
+                "fixes": [{"title": "replace expression with env var"}],
+            }
+        ]
+    )
 
     def test_parse(self):
         fs = ZizmorEngine().parse(self.payload)

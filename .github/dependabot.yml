@@ -1,0 +1,21 @@
+# Automation: keep build tooling and GitHub Actions up to date.
+# Warden v0.1 has no third-party runtime dependencies, so only dev/build tooling
+# (Python) and the GitHub Actions themselves are tracked here.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      dev-tooling:
+        patterns: ["ruff", "mypy", "bandit", "pip-audit", "pytest", "build", "twine"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5

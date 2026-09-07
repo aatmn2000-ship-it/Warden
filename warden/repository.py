@@ -14,7 +14,6 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
-from pathlib import Path
 
 GITHUB_SSH_RE = re.compile(r"^git@github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$")
 GITHUB_HTTPS_RE = re.compile(
@@ -32,7 +31,7 @@ class Repository:
     """A local repository checkout plus provenance metadata."""
 
     path: str
-    source: str                 # the original target passed by the user
+    source: str  # the original target passed by the user
     is_remote: bool
     remote_url: str | None = None
     head_commit: str | None = None
@@ -43,9 +42,14 @@ class Repository:
     _tmpdir: str | None = field(default=None, repr=False)
 
     @classmethod
-    def from_target(cls, target: str, workdir: str | None = None,
-                    fetch: bool = True, ref: str | None = None,
-                    depth: int = 1) -> "Repository":
+    def from_target(
+        cls,
+        target: str,
+        workdir: str | None = None,
+        fetch: bool = True,
+        ref: str | None = None,
+        depth: int = 1,
+    ) -> Repository:
         """Build a :class:`Repository` from a URL or a local path.
 
         ``target`` may be:
@@ -68,8 +72,9 @@ class Repository:
 
     # ------------------------------------------------------------------ clone
     @classmethod
-    def _clone(cls, target: str, workdir: str | None, ref: str | None,
-               depth: int) -> "Repository":
+    def _clone(
+        cls, target: str, workdir: str | None, ref: str | None, depth: int
+    ) -> Repository:
         https = _to_https(target)
         if workdir is None:
             base = tempfile.mkdtemp(prefix="warden-")
@@ -114,13 +119,19 @@ class Repository:
         try:
             head = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                cwd=self.path, capture_output=True, text=True, timeout=30,
+                cwd=self.path,
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
             if head.returncode == 0:
                 self.head_commit = head.stdout.strip()
             branch = subprocess.run(
                 ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-                cwd=self.path, capture_output=True, text=True, timeout=30,
+                cwd=self.path,
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
             if branch.returncode == 0:
                 self.head_branch = branch.stdout.strip()
@@ -169,7 +180,12 @@ def _repo_name(https_url: str) -> str:
 
 def _run_git(args: list[str], env: dict, cwd: str) -> None:
     subprocess.run(
-        args, check=True, cwd=cwd, env=env, capture_output=True, text=True,
+        args,
+        check=True,
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
         timeout=300,
     )
 
